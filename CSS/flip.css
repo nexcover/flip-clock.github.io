@@ -1,0 +1,325 @@
+:root {
+    --bg-color: #000000;
+    --card-top: #18181b;
+    --card-bottom: #121214;
+    --text-color: #ffffff;
+    --hinge-color: #000000;
+    --flip-duration: 0.55s;
+}
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Noto Sans KR', sans-serif;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.font-clock {
+    font-family: 'Oswald', sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+           3D 플립 카드 기본 스타일 (시간 & 날짜 공용)
+           ========================================= */
+.flip-unit {
+    position: relative;
+    background-color: var(--card-bottom);
+    border-radius: var(--radius, 14px);
+    box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.8);
+    perspective: 1200px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* 상단 & 하단 정적 카드 및 플립 애니메이션 카드 공통 */
+.card-face {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+/* 카드 내부 텍스트 (정확히 반으로 잘리도록 높이 200% 설정) */
+.card-face span {
+    position: absolute;
+    width: 100%;
+    height: 200%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-color);
+    line-height: 1;
+}
+
+/* 상단 반쪽 */
+.top-face {
+    top: 0;
+    background: linear-gradient(180deg, #202024 0%, #161619 100%);
+    border-top-left-radius: var(--radius, 14px);
+    border-top-right-radius: var(--radius, 14px);
+    transform-origin: 50% 100%;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.65);
+}
+
+.top-face span {
+    top: 0;
+}
+
+/* 하단 반쪽 */
+.bottom-face {
+    bottom: 0;
+    background: linear-gradient(180deg, #131316 0%, #1a1a1e 100%);
+    border-bottom-left-radius: var(--radius, 14px);
+    border-bottom-right-radius: var(--radius, 14px);
+    transform-origin: 50% 0%;
+}
+
+.bottom-face span {
+    bottom: 0;
+}
+
+/* 중앙 경첩(Hinge) 가로선 및 양옆 기계식 핀 디테일 */
+.hinge-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #000000;
+    transform: translateY(-50%);
+    z-index: 15;
+    box-shadow: 0 1px 2px rgba(255, 255, 255, 0.06);
+}
+
+.hinge-line::before,
+.hinge-line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: var(--pin-w, 4px);
+    height: var(--pin-h, 10px);
+    background-color: #09090b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transform: translateY(-50%);
+    border-radius: 2px;
+}
+
+.hinge-line::before {
+    left: 2px;
+}
+
+.hinge-line::after {
+    right: 2px;
+}
+
+/* =========================================
+           플립 애니메이션 레이어 및 키프레임
+           ========================================= */
+.flip-top-leaf {
+    z-index: 10;
+    animation: flipTopDown calc(var(--flip-duration) * 0.5) ease-in forwards;
+}
+
+.flip-bottom-leaf {
+    z-index: 11;
+    transform: rotateX(90deg);
+    animation: flipBottomDown calc(var(--flip-duration) * 0.5) ease-out calc(var(--flip-duration) * 0.5) forwards;
+}
+
+/* 플립 시 그림자 효과 오버레이 */
+.flip-top-leaf::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0);
+    animation: darkenTop calc(var(--flip-duration) * 0.5) ease-in forwards;
+}
+
+.flip-bottom-leaf::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    animation: lightenBottom calc(var(--flip-duration) * 0.5) ease-out calc(var(--flip-duration) * 0.5) forwards;
+}
+
+@keyframes flipTopDown {
+    0% {
+        transform: rotateX(0deg);
+    }
+
+    100% {
+        transform: rotateX(-90deg);
+    }
+}
+
+@keyframes flipBottomDown {
+    0% {
+        transform: rotateX(90deg);
+    }
+
+    100% {
+        transform: rotateX(0deg);
+    }
+}
+
+@keyframes darkenTop {
+    0% {
+        background: rgba(0, 0, 0, 0);
+    }
+
+    100% {
+        background: rgba(0, 0, 0, 0.55);
+    }
+}
+
+@keyframes lightenBottom {
+    0% {
+        background: rgba(0, 0, 0, 0.55);
+    }
+
+    100% {
+        background: rgba(0, 0, 0, 0);
+    }
+}
+
+/* =========================================
+           반응형 크기 시스템 (모바일, 태블릿, 데스크탑)
+           ========================================= */
+/* 상단 미니 플립 카드 (년도, 월, 일, 요일) */
+.mini-flip {
+    --radius: clamp(6px, 1.2vw, 10px);
+    --pin-w: 2px;
+    --pin-h: 6px;
+    height: clamp(40px, 7.5vw, 66px);
+    font-size: clamp(1.25rem, 3.4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.mini-flip.w-year {
+    width: clamp(68px, 12vw, 114px);
+}
+
+.mini-flip.w-date {
+    width: clamp(44px, 7.8vw, 72px);
+}
+
+.mini-flip.w-day {
+    width: clamp(78px, 13.5vw, 126px);
+    font-size: clamp(1.05rem, 2.6vw, 1.95rem);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700;
+}
+
+/* 메인 대형 플립 카드 (시, 분, 초) */
+.main-flip {
+    --radius: clamp(12px, 2.2vw, 24px);
+    --pin-w: clamp(3px, 0.5vw, 6px);
+    --pin-h: clamp(10px, 1.8vw, 20px);
+    width: clamp(92px, 22vw, 260px);
+    height: clamp(128px, 30vw, 350px);
+    font-size: clamp(5.2rem, 17.5vw, 19.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+/* 초 단위가 표시될 때 데스크탑/태블릿에서 3열 균형 맞추기 */
+.has-seconds .main-flip {
+    width: clamp(82px, 18.5vw, 225px);
+    height: clamp(116px, 25.5vw, 305px);
+    font-size: clamp(4.6rem, 14.8vw, 16.8rem);
+}
+
+/* AM/PM 배지 */
+.ampm-badge {
+    position: absolute;
+    top: clamp(8px, 1.4vw, 16px);
+    left: clamp(10px, 1.6vw, 20px);
+    z-index: 20;
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(0.7rem, 1.4vw, 1.25rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.75);
+    background: rgba(0, 0, 0, 0.45);
+    padding: 2px 6px;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+/* 콜론 구분자 */
+.colon-dots {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 2vw, 24px);
+    padding: 0 clamp(2px, 0.6vw, 8px);
+    opacity: 0.35;
+}
+
+.colon-dots span {
+    width: clamp(5px, 0.9vw, 11px);
+    height: clamp(5px, 0.9vw, 11px);
+    background-color: #ffffff;
+    border-radius: 50%;
+}
+
+/* 컨트롤 바 자동 숨김 효과 */
+.control-bar {
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.control-bar.hidden-ui {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+}
+
+/* 세로 모드 모바일에서 초 단위 표시 시 줄바꿈 대응 */
+@media (max-width: 639px) {
+    .has-seconds .time-row {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .has-seconds .sec-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin-top: 0.25rem;
+    }
+
+    .has-seconds .sec-wrapper .main-flip {
+        width: 96px;
+        height: 118px;
+        font-size: 4.8rem;
+    }
+
+    .has-seconds .sec-colon {
+        display: none;
+    }
+}
